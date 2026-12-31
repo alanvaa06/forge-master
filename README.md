@@ -1,6 +1,47 @@
+<div align="center">
+
 # Forge Master
 
-**Agentic loop-engineering for Claude Code.** Turn a designed PRD into autonomous, verified, self-correcting execution — decompose into phases, route each by complexity, apply TDD discipline where demanded, verify against testable acceptance criteria, and learn across runs until the task is complete or cleanly blocked.
+**Agentic loop-engineering for Claude Code: from a designed PRD to autonomous, verified, self-correcting execution.**
+
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757?logo=anthropic&logoColor=white)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.18.2-blue)](.claude-plugin/plugin.json)
+[![Node.js](https://img.shields.io/badge/Node.js-zero%20dependencies-339933?logo=node.js&logoColor=white)](#requirements)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+[Install](#install) · [When to use](#when-to-use-forge-master) · [Commands](#commands) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Requirements](#requirements) · [Layout](#layout)
+
+</div>
+
+---
+
+Turn a designed PRD into autonomous, verified, self-correcting execution — decompose into phases, route each by complexity, apply TDD discipline where demanded, verify against testable acceptance criteria, and learn across runs until the task is complete or cleanly blocked.
+
+## Highlights
+
+| | |
+| --- | --- |
+| **Human gates, then hands off** | Approve the PRD (gate 1), the optional spec (gate 1.5) and the frozen plan (gate 2); `run` never asks mid-run in autonomous mode |
+| **Deterministic escalation** | Phases start `junior`/`light` and escalate up only, by rules executed in `forge-state`, not reasoned by an agent |
+| **Green means exit code** | `forge-state verify` runs the plan's frozen `gates:` command over an identified code snapshot; `done` is refused without a passing verify |
+| **Contained subagents** | A PreToolUse guard hook denies forge subagents state writes, mutating git and `forge-state` calls |
+| **Survives anything** | State lives on disk under `docs/forge/`; re-invoke `/forge-master:run` after a crash or compaction and it resumes |
+| **Traceable** | One branch per run, one atomic commit per phase tagged with its AC IDs: PRD → phase → test → commit |
+
+## The pipeline
+
+```mermaid
+flowchart LR
+    I["Idea or existing spec"] -->|"prd-design / prd-import"| P["PRD<br/>gate 1"]
+    P -->|"spec-design (optional)"| S["Spec<br/>gate 1.5"]
+    P --> PL
+    S -->|"plan-design"| PL["Frozen plan<br/>gate 2"]
+    PL -.->|"budget (optional)"| PL
+    PL -->|"run"| R["Autonomous loop<br/>phase by phase"]
+    R -->|"red K times"| E["Escalate<br/>junior→senior, light→heavy"]
+    E --> R
+    R -->|"all phases terminal"| F["Finish<br/>pr · merge · keep"]
+```
 
 ## Install
 
@@ -184,6 +225,10 @@ docs/
   context/                     # scaffold's shared memory: todo (pointer only), results, lessons, memory, sesion-log
   forge-master-design.md       # full design rationale
 ```
+
+## Author
+
+Alan Vazquez, CFA ([@alanvaa06](https://github.com/alanvaa06))
 
 ## License
 
